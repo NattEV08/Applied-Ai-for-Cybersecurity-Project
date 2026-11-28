@@ -38,3 +38,32 @@ Member 1 can project SAST results onto the common finding keys. Keep CWE as the 
 ## Comparison
 
 Use `compare(before, after)` on records read from trusted integrity-checked storage. It rejects different assets or an identical run ID. Supply the records in chronological order. The output includes the two run IDs, compatibility reasons, outcome counts, and paired before/after evidence. Outcomes are `newly_detected`, `persistent`, `no_longer_detected`, and `unverified`. Reasons explain which evidence supports the classification or which requirement was missing. A result for a matched occurrence can remain persistent even when changed provenance prevents classification from absence. Keep the richer records for comparison and export.
+
+## Report export
+
+Install `requirements-sca-report.txt` when PDF or DOCX export is needed. Import either function from `app.sca` and call it with the same private state directory used for scanning and the authorized scan IDs. Install and operating instructions are in the [SCA runbook](sca.md#pdf-and-word-reports).
+
+```python
+def generate_scan_report(
+    state_dir: Path,
+    scan_id: str,
+    *,
+    output_dir: Path | None = None,
+    formats: tuple[str, ...] = ("pdf", "docx"),
+    protected_roots: tuple[Path, ...] = (),
+) -> ReportExport: ...
+
+def generate_remediation_report(
+    state_dir: Path,
+    baseline_id: str,
+    follow_up_id: str,
+    *,
+    output_dir: Path | None = None,
+    formats: tuple[str, ...] = ("pdf", "docx"),
+    protected_roots: tuple[Path, ...] = (),
+) -> ReportExport: ...
+```
+
+Use `ReportExport.paths` to access each generated file by format and `ReportExport.scan_ids` to associate the bundle with the underlying records. `ReportExport.verified` refers to integrity checking on the input evidence. The comparison outcome and its reasons determine what can be concluded about remediation.
+
+An omitted destination writes a unique bundle under `STATE/reports`. A custom directory inside state must be within that reports tree. Keep custom destinations outside the checkout and pass the approved target roots and external scanner caches in `protected_roots` so the report service can protect those directories. Member 4 should authorize access to each source scan and choose output locations within trusted storage. Generated reports are derived artifacts. Retain the saved records and raw evidence for independent review.

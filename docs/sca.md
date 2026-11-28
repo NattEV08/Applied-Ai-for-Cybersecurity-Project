@@ -31,9 +31,47 @@ python -m app.sca --state-dir "path/to/private-state" compare BASELINE_SCAN_ID F
 python -m app.sca --state-dir "path/to/private-state" export-sbom FOLLOW_UP_SCAN_ID
 ```
 
-The default state path is `%LOCALAPPDATA%/it2527-sca` on Windows or `${XDG_STATE_HOME:-~/.local/state}/it2527-sca` on Linux. With no `--trivy-cache`, the scanner expects a cache at `STATE/trivy`. The CLI prints JSON. A scan command exits 1 when execution fails, times out, is unavailable or is rejected. A successful process may still yield an `unsupported` or `inconclusive` assessment. Consumers should inspect `assessment` and `coverage`. Export writes the original validated CycloneDX bytes to stdout. Redirect to a private location using a byte-preserving shell or capture stdout with Python. Legacy PowerShell text redirection can change the encoding.
+The default state path is `%LOCALAPPDATA%/it2527-sca` on Windows or `${XDG_STATE_HOME:-~/.local/state}/it2527-sca` on Linux. With no `--trivy-cache`, the scanner expects a cache at `STATE/trivy`. A standalone scan prints the original JSON result. A scan command exits 1 when execution fails, times out, is unavailable or is rejected. A successful process may still yield an `unsupported` or `inconclusive` assessment. Consumers should inspect `assessment` and `coverage`. The `export-sbom` command writes the original validated CycloneDX bytes to stdout. Redirect to a private location using a byte-preserving shell or capture stdout with Python. Legacy PowerShell text redirection can change the encoding.
 
 Only use an asset ID and scope that you have associated with the supplied snapshots. A scope identifies one logical project within the asset across runs. Scan a baseline and its developer-updated copy with the same Trivy configuration and database to reduce ambiguous results.
+
+## PDF and Word reports
+
+Install the reporting dependencies into the same Python environment that runs the scanner. Generating the files works locally.
+
+```text
+python -m pip install -r requirements-sca-report.txt
+```
+
+Add `--report` to generate reports from the saved scan at the end of a run. Use `--json` when calling the command from a script that needs machine-readable output. With reporting enabled and without `--json`, the CLI prints a concise result and the report paths.
+
+```text
+python -m app.sca --state-dir "path/to/private-state" scan --approved-root "path/to/approved-snapshots" --target "path/to/approved-snapshots/after" --asset AST-ECOM --scope storefront --trivy-cache "path/to/trivy-cache" --report --report-dir "path/to/private-exports" --format pdf --format docx --json
+```
+
+Generate documents for an existing scan or comparison using the IDs returned by the earlier scans. Use the same state directory that holds those runs. Omit the format options for both PDF and DOCX, or repeat `--format` to select formats. Add `--format json` to write the original scan or comparison payload alongside the documents.
+
+```text
+python -m app.sca --state-dir "path/to/private-state" report scan SCAN_ID --report-dir "path/to/private-exports" --format pdf --format docx
+python -m app.sca --state-dir "path/to/private-state" report compare BASELINE_SCAN_ID FOLLOW_UP_SCAN_ID --report-dir "path/to/private-exports" --format docx
+```
+
+The default destination is `STATE/reports`. Each export gets a unique bundle directory. Keep report destinations outside the source checkout, scan targets, and scanner caches. For a destination inside the state directory, use the default reports tree. Report failures emit diagnostics on stderr and exit with status 3. A scan already saved before a report failure is still available by ID. Fix the output location or the reporting dependencies, then use `report scan` to export from that record.
+
+In PowerShell, quote paths that contain spaces and pass a private directory you can write to, such as `--report-dir "$env:LOCALAPPDATA\it2527-exports"`. PDF and DOCX files are written directly to the bundle printed by the command. If the output is missing, check the exit code with `$LASTEXITCODE` and check that the reporting dependencies are installed for the active `python`. Use `show SCAN_ID` with the same state directory to locate the saved result, then retry the export. For permissions errors, try a local directory you own outside the protected paths.
+
+Word and JSON retain Unicode text. The PDF uses a built-in font and displays unsupported characters as Unicode escapes. Reports summarise stored coverage, findings and provenance. A comparison report inherits the comparison’s uncertainty about coverage, scanner and database changes. The original run record and raw artifacts retain the evidence used to generate the report. Treat the exported documents as sensitive if the source assessment is sensitive.
+
+To run the report checks against a genuine pair already saved on Windows, supply the state directory and the two recorded IDs:
+
+```powershell
+$env:SCA_TEST_REPORT_STATE = $state
+$env:SCA_TEST_REPORT_BEFORE = $baselineId
+$env:SCA_TEST_REPORT_AFTER = $updatedId
+python -m unittest discover -s tests -p "test_sca_reporting.py" -v
+```
+
+The pair must belong to the same asset. These tests verify output against saved evidence and use temporary directories for failure cases.
 
 ## Coverage and evidence
 
