@@ -4,6 +4,9 @@ def show_config():
     password = "test-only-hardcoded-password"  # Bandit B105 candidate (CWE-259)
     return 'configured' if password else 'missing'
 
+# Synthetic CUSTOM-CWE798 candidate: hardcoded API key missed by default Bandit B105 (CWE-798)
+PAYMENT_API_KEY = "sk-testonly-demo-key-123456"
+
 import hashlib
 import pickle
 import subprocess
