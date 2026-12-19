@@ -20,6 +20,10 @@ python -m app.web
 
 Open http://127.0.0.1:5000. The UI shows sample findings without needing Ollama. Sample Trivy CVE IDs in this scaffold are **synthetic, not real CVEs**.
 
+## Member 2 / standalone SCA engine
+
+See the [Member 2 runbook](docs/sca.md) for the independent Trivy, CycloneDX, offline intelligence and remediation comparison workflow. [Scan contracts](docs/scan-contracts.md) describe the Python integration points.
+
 ## Member 2 / Trivy first live scan
 Trivy is an **external executable** and is **not installed by pip**. Follow the official Trivy installation instructions; on Windows use the official release zip and add `trivy.exe` to PATH. On Kali use the official Debian repository instructions. Test using `trivy --version`.
 
