@@ -7,3 +7,4 @@ __pycache__/
 data/*.db
 reports/*.json
 .DS_Store
+app\api.env
