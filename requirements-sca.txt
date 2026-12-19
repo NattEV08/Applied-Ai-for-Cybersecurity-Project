@@ -1,0 +1,5 @@
+# CycloneDX JSON Schema validation and the formats used by the bundled schemas
+jsonschema==4.26.0
+rfc3339-validator==0.1.4
+rfc3986-validator==0.1.1
+rfc3987-syntax==1.1.0

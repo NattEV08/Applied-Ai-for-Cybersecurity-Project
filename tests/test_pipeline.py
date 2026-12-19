@@ -145,7 +145,11 @@ class PipelineTests(unittest.TestCase):
         self.assertIn('CWE-259', summary['summary_text'])
 
     def test_run_bandit_rejects_invalid_targets_and_traversal(self):
-        with tempfile.TemporaryDirectory() as d:
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch('app.scans._find_bandit_exe', return_value='bandit'),
+            patch('app.scans.subprocess.run') as run_process,
+        ):
             root = Path(d)
             sub = root / 'allowed'
             sub.mkdir()
@@ -163,6 +167,7 @@ class PipelineTests(unittest.TestCase):
             # Directory traversal outside allowed_root must be rejected
             with self.assertRaises(ValueError):
                 _validate_target_dir(sub / '..' / 'outside', allowed_root=sub)
+            run_process.assert_not_called()
 
     def test_authorized_repo_lookup_and_scan_lifecycle(self):
         with tempfile.TemporaryDirectory() as d:
