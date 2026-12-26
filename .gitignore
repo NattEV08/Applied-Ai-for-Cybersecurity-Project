@@ -8,4 +8,3 @@ data/*.db
 reports/*.json
 .DS_Store
 app\api.env
-vulnerability.db
