@@ -9,6 +9,8 @@ from app.risk import add_priority
 from app.sast_rules import run_custom_sast_rules
 from app.scans import DEFAULT_BANDIT_TIMEOUT, resolve_authorized_repo, run_bandit, run_trivy
 
+from app.aidb.database import insert
+
 BASE = Path(__file__).resolve().parent
 
 
@@ -89,6 +91,7 @@ def main():
                         allowed_root=allowed_root,
                     )
             inserted = ingest(records)
+            insert(records)
             finish_scan(scan_id, 'completed', finding_count=inserted)
             print(
                 f'Scan #{scan_id} saved to {filename}. '
