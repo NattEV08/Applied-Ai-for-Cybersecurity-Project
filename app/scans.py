@@ -54,13 +54,8 @@ def _find_bandit_exe():
     return None
 
 def run_trivy(target, output):
-    TRIVY_PATH = Path(__file__).resolve().parent.parent / "trivy.exe"
-    print("Project directory:", Path(__file__).resolve().parent)
-    print("Trivy path:", TRIVY_PATH)
-    print("Trivy exists:", TRIVY_PATH.is_file())
-    # exe=shutil.which('trivy')
-    # if not exe: raise RuntimeError('Trivy executable unavailable: install it and verify trivy --version')
-    exe = str(TRIVY_PATH)
+    exe=shutil.which('trivy')
+    if not exe: raise RuntimeError('Trivy executable unavailable: install it and verify trivy --version')
     target=_validate_target_dir(target)
     output=Path(output).resolve(); output.parent.mkdir(parents=True,exist_ok=True)
     cmd=[exe,'fs','--scanners','vuln','--format','json','--output',str(output),str(target)]

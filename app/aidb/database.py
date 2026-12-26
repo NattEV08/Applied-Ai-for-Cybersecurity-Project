@@ -2,6 +2,7 @@ import sqlite3
 
 DB_NAME = "vulnerability.db"
 
+
 def create_table():
     with sqlite3.connect(DB_NAME) as conn:
         conn.execute("PRAGMA foreign_keys = ON")
@@ -10,12 +11,12 @@ def create_table():
             CREATE TABLE IF NOT EXISTS current_findings (
                 finding_id INTEGER PRIMARY KEY AUTOINCREMENT, /* CAN IDENTIFY DIFFERENT OS FOR SAME CVEs */
                 vendor TEXT,
-                package TEXT, /* PRODUCT */
-                installed_version TEXT,
+                product TEXT,
+                version TEXT,
                 cve_id TEXT,
                 cwe_id TEXT,
                 severity TEXT,
-                affected_asset TEXT /* AFTER AI GENERATE */
+                affected_asset TEXT
             )
         """)
 
@@ -71,11 +72,10 @@ def create_table():
 #INSERT JSON RESULTS FROM 2
 def insert(findings):
     with sqlite3.connect(DB_NAME) as conn:
-        create_table()
         conn.executemany("""
             INSERT INTO current_findings
-            (package, installed_version, cve_id, cwe_id, severity)
-            VALUES (:package, :installed_version, :cve_id, :cwe_id, :severity)
+            (vendor, product, version, cve_id)
+            VALUES (?, ?, ?, ?)
         """, findings)
 
     print("Scanner findings inserted successfully.")
